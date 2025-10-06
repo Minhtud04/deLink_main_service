@@ -81,10 +81,6 @@ public class SecurityConfig {
     @Bean
     public AuthenticationSuccessHandler authenticationSuccessHandler() {
         return (request, response, authentication) -> {
-            // This is where you define the post-login behavior
-            // The 'authentication' object contains the authenticated user's details
-            // Log the success if you want
-            // log.info("User {} successfully logged in.", authentication.getName());
             response.sendRedirect(loginSuccessUrl);
         };
     }

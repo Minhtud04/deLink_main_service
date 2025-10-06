@@ -1,4 +1,4 @@
-package depauw.mnguyen.delink.user;
+package depauw.mnguyen.delink.user.repository;
 
 import depauw.mnguyen.delink.models.User;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,5 +16,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      * @return An Optional containing the User if found, otherwise an empty Optional.
      */
     Optional<User> findByEmail(String email);
+    Optional<User> findById(UUID id);
+
 
 }

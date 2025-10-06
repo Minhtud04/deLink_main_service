@@ -3,7 +3,12 @@ package depauw.mnguyen.delink.models;
 import depauw.mnguyen.delink.models.enums.AlumniAvailability;
 import depauw.mnguyen.delink.models.enums.RequestType;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.Set;
 import java.util.UUID;
 
@@ -11,8 +16,7 @@ import java.util.UUID;
 @Table(name = "alumni_profiles")
 @Data
 
-
-
+@NoArgsConstructor
 public class AlumniProfile {
 
     @Id
@@ -28,6 +32,7 @@ public class AlumniProfile {
     private String aboutMe;
     private String currentCompany;
     private String jobTitle;
+    private String linkedinUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -46,4 +51,17 @@ public class AlumniProfile {
             inverseJoinColumns = @JoinColumn(name = "career_field_id")
     )
     private Set<CareerField> expertiseFields;
+
+    public AlumniProfile(UUID user_id, User user, int gradYear, String major, String aboutMe, String company, String jobTitle, String linkedinUrl, Set<CareerField> expertiseFields, Set<RequestType> willingnessToHelp) {
+        this.userId = user_id;
+        this.user = user;
+        this.gradYear = gradYear;
+        this.major = major;
+        this.aboutMe = aboutMe;
+        this.linkedinUrl = linkedinUrl;
+        this.currentCompany = company;
+        this.jobTitle = jobTitle;
+        this.willingnessToHelp = willingnessToHelp;
+        this.expertiseFields = expertiseFields;
+    }
 }

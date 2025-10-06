@@ -1,7 +1,7 @@
 package depauw.mnguyen.delink.auth;
 
 import depauw.mnguyen.delink.models.User;
-import depauw.mnguyen.delink.user.UserRepository;
+import depauw.mnguyen.delink.user.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

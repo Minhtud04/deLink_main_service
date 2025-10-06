@@ -64,9 +64,6 @@ public class GlobalExceptionHandler {
     }
 
 
-
-
-
     // A catch-all handler for any other unexpected exceptions
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(Exception ex) {
