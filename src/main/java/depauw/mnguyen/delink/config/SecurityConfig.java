@@ -1,9 +1,14 @@
 package depauw.mnguyen.delink.config;
 
+import depauw.mnguyen.delink.features.auth.UserDetailsServiceImpl;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
-import org.springframework.http.HttpMethod;
+
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
@@ -20,6 +25,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+
 import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
@@ -31,12 +38,33 @@ public class SecurityConfig {
     @Value("${app.security.login-success-url}")
     private String loginSuccessUrl;
 
+//    @Bean
+//    @Profile("dev")
+//    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+//        http
+//                .csrf(csrf -> csrf.disable())
+//
+//                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers("/health/**", "/auth/**").permitAll()
+//                        .anyRequest().authenticated()
+//                )
+//                .formLogin(form -> form
+//                        .loginProcessingUrl("/auth/login")
+//                        .usernameParameter("email")
+//                        .passwordParameter("passwordHash")
+//
+//                        .successHandler(authenticationSuccessHandler())
+//                        .failureUrl("/auth/login?error=true")
+//                );
+//        return http.build();
+//    }
+
     @Bean
     @Profile("dev")
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/health/**", "/auth/**").permitAll()
@@ -46,10 +74,16 @@ public class SecurityConfig {
                         .loginProcessingUrl("/auth/login")
                         .usernameParameter("email")
                         .passwordParameter("passwordHash")
-
+                        // Use the new API-style handlers
                         .successHandler(authenticationSuccessHandler())
-                        .failureUrl("/auth/login?error=true")
+                        .failureHandler(authenticationFailureHandler())
+                )
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint((request, response, authException) ->
+                                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED)
+                        )
                 );
+
         return http.build();
     }
 
@@ -66,9 +100,16 @@ public class SecurityConfig {
     }
 
     @Bean
+    public AuthenticationProvider authenticationProvider(UserDetailsServiceImpl userDetailsService, PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
+        authProvider.setPasswordEncoder(passwordEncoder);
+        return authProvider;
+    }
+
+    @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://10.1.11.26:3000"));
+        configuration.setAllowedOrigins(List.of("http://10.1.11.26:3000", "http://10.1.11.26:8080"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
@@ -81,7 +122,16 @@ public class SecurityConfig {
     @Bean
     public AuthenticationSuccessHandler authenticationSuccessHandler() {
         return (request, response, authentication) -> {
-            response.sendRedirect(loginSuccessUrl);
+            response.setStatus(HttpServletResponse.SC_OK);
+        };
+    }
+
+    @Bean
+    public AuthenticationFailureHandler authenticationFailureHandler() {
+        return (request, response, exception) -> {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().write("Error: Invalid credentials");
+            response.getWriter().flush();
         };
     }
 }

@@ -1,17 +1,17 @@
-package depauw.mnguyen.delink.user;
+package depauw.mnguyen.delink.features.user;
 
 import depauw.mnguyen.delink.models.AlumniProfile;
 import depauw.mnguyen.delink.models.CareerField;
 import depauw.mnguyen.delink.models.StudentProfile;
 import depauw.mnguyen.delink.models.User;
 import depauw.mnguyen.delink.models.enums.UserRole;
-import depauw.mnguyen.delink.user.dto.CreateAlumniProfileRequest;
-import depauw.mnguyen.delink.user.dto.CreateStudentProfileRequest;
-import depauw.mnguyen.delink.user.dto.ProfileResponse;
-import depauw.mnguyen.delink.user.repository.AlumniProfileRepository;
-import depauw.mnguyen.delink.user.repository.CareerFieldRepository;
-import depauw.mnguyen.delink.user.repository.StudentProfileRepository;
-import depauw.mnguyen.delink.user.repository.UserRepository;
+import depauw.mnguyen.delink.features.user.dto.CreateAlumniProfileRequest;
+import depauw.mnguyen.delink.features.user.dto.CreateStudentProfileRequest;
+import depauw.mnguyen.delink.features.user.dto.ProfileResponse;
+import depauw.mnguyen.delink.features.user.repository.AlumniProfileRepository;
+import depauw.mnguyen.delink.features.user.repository.CareerFieldRepository;
+import depauw.mnguyen.delink.features.user.repository.StudentProfileRepository;
+import depauw.mnguyen.delink.features.user.repository.UserRepository;
 import depauw.mnguyen.delink.utils.ErrorHandler.ErrorException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -41,7 +41,9 @@ public class UserService {
         }
 
         var expertisedField = updateCareerField(request.fieldOfExpertise());
-        var profile = alumniProfileMapper(request, user, expertisedField);
+        AlumniProfile profile = alumniProfileRepository.findById(user_id)
+                .orElse(new AlumniProfile());
+        alumniProfileMapper(profile, request, user, expertisedField);
 
         profile.setUser(user);               // explicit @MapsId link
         user.setAlumniProfile(profile);
@@ -58,8 +60,13 @@ public class UserService {
             throw new ErrorException.Unauthorization("Forbidden: role=" + user.getRole() + " requires STUDENT role");
         }
 
+        StudentProfile profile = studentProfileRepository.findById(user_id)
+                .orElse(new StudentProfile());
+        System.out.println("user_id | user_email: " + user_id + " "+ user.getEmail());
         var interests = updateCareerField(request.careerInterest());
-        var profile = studentProfileMapper(request, user, interests);
+        studentProfileMapper(profile, request, user, interests);
+
+
 
         profile.setUser(user);               // explicit @MapsId link
         user.setStudentProfile(profile);
@@ -86,33 +93,26 @@ public class UserService {
         }
     }
 
-    //---- Helper function:
-    private StudentProfile studentProfileMapper(CreateStudentProfileRequest request, User user, Set<CareerField> interests) {
-        return new StudentProfile(
-                user.getId(),
-                user,
-                request.gradYear(),
-                request.major(),
-                request.aboutMe(),
-                request.resumeUrl(),
-                request.linkedinProfile(),
-                interests
-        );
+    private void studentProfileMapper(StudentProfile profile, CreateStudentProfileRequest request, User user, Set<CareerField> interests) {
+        profile.setUser(user);                    // CRUCIAL: Set the relationship
+        profile.setGradYear(request.gradYear());
+        profile.setMajor(request.major());
+        profile.setAboutMe(request.aboutMe());
+        profile.setResumeS3Key(request.resumeUrl());
+        profile.setLinkedinUrl(request.linkedinProfile());
+        profile.setCareerInterests(interests);
     }
 
-    private AlumniProfile alumniProfileMapper(CreateAlumniProfileRequest request, User user, Set<CareerField> expertisedFields) {
-        return new AlumniProfile(
-                user.getId(),
-                user,
-                request.gradYear(),
-                request.major(),
-                request.aboutMe(),
-                request.linkedinProfile(),
-                request.currentCompany(),
-                request.jobTitle(),
-                expertisedFields,
-                new LinkedHashSet<>(request.willingnessToHelp())
-        );
+    private void alumniProfileMapper(AlumniProfile profile, CreateAlumniProfileRequest request, User user, Set<CareerField> expertisedFields) {
+        profile.setUser(user);
+        profile.setGradYear(request.gradYear());
+        profile.setMajor(request.major());
+        profile.setAboutMe(request.aboutMe());
+        profile.setLinkedinUrl(request.linkedinProfile());
+        profile.setCurrentCompany(request.currentCompany());
+        profile.setJobTitle(request.jobTitle());
+        profile.setExpertiseFields(expertisedFields);
+        profile.setWillingnessToHelp(new LinkedHashSet<>(request.willingnessToHelp()));
     }
 
     private Set<CareerField> updateCareerField(List<String> requestedCareerFields) {

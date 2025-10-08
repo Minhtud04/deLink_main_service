@@ -9,7 +9,7 @@
 {
   "fullName": "Jane Doe",
   "email": "janedoe_2025@depauw.edu",
-  "password": "mySecurePassword123",
+  "password_hash": "mySecurePassword123",
   "role": "STUDENT"
 }
 ```
@@ -17,28 +17,27 @@
 ```json
 {
   "status": "OK",
-  "code": 201,  
-  "userId": "d4e5f6a7-b8c9-d0e1-f2a3-b4c5d6e7f8a9",
-  "message": "Registration successful. Please complete your profile."
+  "code": 201,
+  "data": {
+    "userId": "b8f6c1d3-4a7e-4e1b-9f61-3e2a4a5e98f7",
+    "fullName": "Jane Doe",
+    "role": "STUDENT"
+  },
+  "message": "Registration successful"
 }
 ```
 
-### Login
+### Login - using form-url - Redirection without post response
 **Route: POST \<Host\>/api/v1/auth/login**
 ```json
 {
   "email": "johntiger_2026@depauw.edu",
-  "password": "mySecurePassword123"
+  "password_hash": "mySecurePassword123"
 }
 ```
 **Return:**
 ```json
-{
-  "status": "OK",
-  "code": 200,  
-  "userId": "d4e5f6a7-b8c9-d0e1-f2a3-b4c5d6e7f8a9",
-  "message": "Registration successful. Please complete your profile."
-}
+
 ```
 
 ### Logout
@@ -59,14 +58,13 @@
 
 **Route POST <Host>/api/v1/profile/student**
 ```json
-
 {
-  "gradYear": 2026,
+  "gradYear": 2025,
   "major": "Computer Science",
-  "aboutMe": "A passionate student interested in software engineering and cloud technologies. Eager to connect with alumni in the field.",
-  "careerInterest": "Backend Development, DevOps",
-  "fiveYearImagination": "Working as a senior software engineer at a top tech company, leading a team.",
-  "linkedinProfile": "https://www.linkedin.com/in/johntiger/"
+  "aboutMe": "Aspiring software engineer interested in backend systems.",
+  "careerInterest": ["Software Engineering", "Cloud Computing"],
+  "linkedinProfile": "https://linkedin.com/in/janedoe",
+  "resumeUrl": "https://s3.amazonaws.com/delink/resumes/janedoe_2025.pdf"
 }
 ```
 **Alumni**
@@ -76,67 +74,73 @@
 {
   "gradYear": 2015,
   "major": "Economics",
-  "aboutMe": "Experienced project manager helping students navigate their careers. Currently at Google.",
-  "currentCompany": "Google",
-  "jobTitle": "Technical Project Manager",
-  "fieldOfExpertise": [
-    "Project Management",
-    "Cloud Computing",
-    "Agile Methodologies"
-  ],
-  "willingnessToHelp": [
-    "RESUME_REVIEWS",
-    "COFFEE_CHAT"
-  ],
-  "linkedinProfile": "https://www.linkedin.com/in/janedoealumni/"
+  "aboutMe": "Currently mentoring students interested in finance and consulting.",
+  "currentCompany": "Goldman Sachs",
+  "jobTitle": "Vice President",
+  "fieldOfExpertise": ["Finance", "Investment Banking"],
+  "willingnessToHelp": ["COFFEE_CHAT", "RESUME_REVIEW"],
+  "linkedinProfile": "https://linkedin.com/in/johnsmith"
+}
+```
+**Response for both of this**
+
+```json
+{
+  "status": "OK",
+  "code": 200,
+  "message": "Profile Updated"
 }
 ```
 
-**Get my profile by student & alums** - dont know if we should have get public profile?
+
 
 Route: GET /api/v1/profile/me
 
 **Students**
 ```json
 {
-  "id": "c1d2e3f4-a5b6-7890-1234-567890abcdef",
-  "email": "john.tiger@depauw.edu",
-  "fullName": "John Tiger",
-  "role": "STUDENT",
-  "gradYear": 2026,
-  "major": "Computer Science",
-  "aboutMe": "A passionate student interested in software engineering and cloud technologies. Eager to connect with alumni in the field.",
-  "careerInterests": [
-    "Backend Development",
-    "DevOps"
-  ],
-  "linkedinProfile": "https://www.linkedin.com/in/johntiger/",
-  "resumeS3Key": "resumes/student-uuid/resume_v2.pdf"
+  "status": "OK",
+  "code": 200,
+  "data": {
+    "userId": "c5a7c23e-4b2b-4c4a-9b87-1e34f8e1a9f2",
+    "email": "janedoe_2025@depauw.edu",
+    "role": "STUDENT",
+    "gradYear": 2025,
+    "major": "Computer Science",
+    "aboutMe": "Aspiring software engineer interested in cloud computing.",
+    "resumeS3Key": "resumes/janedoe_2025.pdf",
+    "linkedinProfile": "https://linkedin.com/in/janedoe",
+    "careerInterests": ["Technology", "Software Engineering"],
+    "currentCompany": null,
+    "jobTitle": null,
+    "fieldOfExpertise": [],
+    "willingnessToHelp": []
+  },
+  "message": "Profile retrieved successfully"
 }
 ```
 
 **Alums**
 ```json
 {
-"id": "b9c8d7e6-f5a4-3210-fedc-ba9876543210",
-"email": "jane.doealumni@depauw.edu",
-"fullName": "Jane Doe",
-"role": "ALUMNI",
-"linkedinProfile": "https://www.linkedin.com/in/janedoealumni/",
-"gradYear": 2015,
-"major": "Economics",
-"aboutMe": "Experienced project manager helping students navigate their careers. Currently at Google.",
-"currentCompany": "Google",
-"jobTitle": "Technical Project Manager",
-"fieldsOfExpertise": [
-"Project Management",
-"Cloud Computing",
-"Agile Methodologies"
-],
-"willingnessToHelp": [
-"RESUME_REVIEW",
-"COFFEE_CHAT"
-]
+  "status": "OK",
+  "code": 200,
+  "data": {
+    "userId": "a2e1d91f-3c41-4a6f-96b3-9f1e5dbb2e43",
+    "email": "johnsmith_2015@depauw.edu",
+    "role": "ALUMNI",
+    "gradYear": null,
+    "major": null,
+    "aboutMe": null,
+    "resumeS3Key": null,
+    "linkedinProfile": "https://linkedin.com/in/johnsmith",
+    "careerInterests": [],
+    "currentCompany": "Amazon Web Services",
+    "jobTitle": "Senior Cloud Architect",
+    "fieldOfExpertise": ["Cloud Infrastructure", "DevOps"],
+    "willingnessToHelp": ["COFFEE_CHAT", "RESUME_REVIEW"]
+  },
+  "message": "Profile retrieved successfully"
 }
 ```
 
@@ -191,5 +195,8 @@ Route GET <Host>/api/v1/alums/request
     }
   ]
 }
+
+
+
 ```
 

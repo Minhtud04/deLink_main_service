@@ -1,4 +1,4 @@
-package depauw.mnguyen.delink.user.dto;
+package depauw.mnguyen.delink.features.user.dto;
 
 import depauw.mnguyen.delink.models.*;
 import depauw.mnguyen.delink.models.enums.RequestType;

@@ -1,9 +1,13 @@
-package depauw.mnguyen.delink.auth;
+package depauw.mnguyen.delink.features.auth;
 
 
-import depauw.mnguyen.delink.auth.dto.*;
+import depauw.mnguyen.delink.features.auth.dto.*;
+import depauw.mnguyen.delink.config.security.UserPrincipal;
 import depauw.mnguyen.delink.dto.ApiResponse;
+import depauw.mnguyen.delink.features.auth.dto.AuthResponse;
+import depauw.mnguyen.delink.features.auth.dto.RegisterRequest;
 import depauw.mnguyen.delink.models.User;
+import depauw.mnguyen.delink.models.enums.UserRole;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -12,11 +16,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -36,11 +38,10 @@ public class AuthController {
                 "OK",
                 HttpStatus.CREATED.value(),
                 new AuthResponse(newUser.getId(),
-                        newUser.getFullName(),
-                        newUser.getRole(),
-                        false // Profile is never complete on initial registration
+                        newUser.getEmail(),
+                        newUser.getRole()
                 ),
-                "Registration successful. Please complete your profile."
+                "Registration successful"
         );
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
@@ -67,4 +68,25 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<@NonNull ApiResponse<AuthResponse>> getSessionUser(Authentication authentication) {
+        // 1. Get the principal object from the security context
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        UserRole role = "STUDENT".equalsIgnoreCase(principal.getRole()) ? UserRole.STUDENT : UserRole.ALUMNI;
+
+        AuthResponse authResponse = new AuthResponse(
+                principal.getId(),
+                principal.getUsername(),
+                role
+        );
+
+        ApiResponse<AuthResponse> apiResponse = new ApiResponse<>(
+                "OK",
+                HttpStatus.OK.value(),
+                authResponse,
+                "User session data retrieved successfully"
+        );
+
+        return ResponseEntity.ok(apiResponse);
+    }
 }

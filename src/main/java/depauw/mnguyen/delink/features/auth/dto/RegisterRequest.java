@@ -1,4 +1,4 @@
-package depauw.mnguyen.delink.auth.dto;
+package depauw.mnguyen.delink.features.auth.dto;
 
 import depauw.mnguyen.delink.models.enums.UserRole;
 import jakarta.validation.constraints.*;

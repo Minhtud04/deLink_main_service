@@ -1,9 +1,9 @@
-package depauw.mnguyen.delink.user;
+package depauw.mnguyen.delink.features.user;
 
 import depauw.mnguyen.delink.dto.ApiResponse;
-import depauw.mnguyen.delink.user.dto.CreateAlumniProfileRequest;
-import depauw.mnguyen.delink.user.dto.CreateStudentProfileRequest;
-import depauw.mnguyen.delink.user.dto.ProfileResponse;
+import depauw.mnguyen.delink.features.user.dto.CreateAlumniProfileRequest;
+import depauw.mnguyen.delink.features.user.dto.CreateStudentProfileRequest;
+import depauw.mnguyen.delink.features.user.dto.ProfileResponse;
 import depauw.mnguyen.delink.config.security.UserPrincipal;
 import jakarta.validation.Valid;
 import org.jspecify.annotations.NonNull;
@@ -21,7 +21,7 @@ import java.util.UUID;
  * Handles student and alumni profile creation & retrieval.
  */
 @RestController
-@RequestMapping("/api/v1/profile")
+@RequestMapping("/profile")
 public class UserController {
 
     private final UserService userService;

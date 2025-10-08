@@ -1,4 +1,4 @@
-package depauw.mnguyen.delink.user.dto;
+package depauw.mnguyen.delink.features.user.dto;
 
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
@@ -8,8 +8,6 @@ import org.hibernate.validator.constraints.URL;
 import java.util.List;
 
 public record CreateStudentProfileRequest(
-
-        String role,
 
         @NotNull(message = "Graduation year is required.")
         Integer gradYear,
@@ -22,8 +20,6 @@ public record CreateStudentProfileRequest(
         String aboutMe,
 
         List<String> careerInterest,
-
-        String fiveYearImagination,
 
         @URL(message = "Please provide a valid LinkedIn URL.")
         String linkedinProfile,

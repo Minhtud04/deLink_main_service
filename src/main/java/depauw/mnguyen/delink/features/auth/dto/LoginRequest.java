@@ -1,4 +1,4 @@
-package depauw.mnguyen.delink.auth.dto;
+package depauw.mnguyen.delink.features.auth.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
