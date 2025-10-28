@@ -1,0 +1,54 @@
+spring:
+  # RabbitMQ Configuration for Local Development
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+
+    # Connection settings
+    connection-timeout: 10000
+    requested-heartbeat: 30
+
+    # Publisher settings (for sending messages)
+    publisher-confirm-type: correlated
+    publisher-returns: true
+
+    # Listener settings (for receiving messages)
+    listener:
+      simple:
+        acknowledge-mode: auto
+        retry:
+          enabled: true
+          initial-interval: 3000ms
+          max-attempts: 3
+          multiplier: 2.0
+          max-interval: 10000ms
+        default-requeue-rejected: false
+        prefetch: 1
+
+    # Template settings
+    template:
+      retry:
+        enabled: true
+        initial-interval: 1000ms
+        max-attempts: 3
+        multiplier: 2.0
+        max-interval: 10000ms
+
+  # Jackson settings for proper LocalDateTime serialization
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+# Enhanced logging for dev
+logging:
+  level:
+    root: INFO
+    depauw.mnguyen.delink: DEBUG
+    depauw.mnguyen.delink.queue: DEBUG
+    org.springframework.amqp: DEBUG
+    org.springframework.amqp.rabbit: DEBUG

@@ -67,7 +67,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/health/**", "/auth/**").permitAll()
+                        .requestMatchers("/health/**", "/auth/**", "/match/admin/trigger").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

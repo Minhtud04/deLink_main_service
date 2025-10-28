@@ -1,4 +1,5 @@
 HELP.md
+
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
@@ -35,4 +36,5 @@ build/
 ### env var & other secret key ###
 .env
 logs/
+src/main/resources/Mock_Data.SQL
 

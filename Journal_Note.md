@@ -90,7 +90,6 @@ Idea of the Vibe code:
 3. Lambda process -> store in matching DB table -> need 1 service to read from the queue
 4. Alums GET from matching table -> need 1 endpoint to give answer for Alums
 
-The idea is that I need to create a video to show, right? -> So I need to 
 
 
 ## 10/8
@@ -110,4 +109,25 @@ Current state of this issue is to gracefully handle 404 Error -> identify as not
 
 3. Now, I will do the endpoint for Matching stuff
 
+
+
+## 10/24
+Two weeks return - And I forgot everything I had done. That's harsh. I have 2 hours to retrieve my memory & plan what goes next - including setting up a queue?
+- I think I almost done/ or already done? - let's recheck again
+
+Okay, current task is to make the queue, then try to handle it within the matching service.
+
+Then, I need to write algo for processing. Currently, there are 2 ways
+1. Send directly to chatGPT
+2. Process manually - need more research on this
+
+
+## 10/28
+Here are works that I need to do & works that I have done:
+
+1. Complete Setup RabbitMQ on Docker & test this.
+2. Create mock data to send to RabbitMQ
+3. Create fake data in Database - to test Algorithm
+4. Re-check again all the queue logic
+5. Current authentication using Error 404 -> Not true -> need to fix the loop during authorization
 

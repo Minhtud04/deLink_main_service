@@ -8,6 +8,7 @@ import depauw.mnguyen.delink.features.auth.dto.AuthResponse;
 import depauw.mnguyen.delink.features.auth.dto.RegisterRequest;
 import depauw.mnguyen.delink.models.User;
 import depauw.mnguyen.delink.models.enums.UserRole;
+import depauw.mnguyen.delink.utils.ErrorHandler.ErrorException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -70,10 +71,12 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<@NonNull ApiResponse<AuthResponse>> getSessionUser(Authentication authentication) {
-        // 1. Get the principal object from the security context
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new ErrorException.ResourceNotFound("Unauthorized");
+        }
+
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         UserRole role = "STUDENT".equalsIgnoreCase(principal.getRole()) ? UserRole.STUDENT : UserRole.ALUMNI;
-
         AuthResponse authResponse = new AuthResponse(
                 principal.getId(),
                 principal.getUsername(),
