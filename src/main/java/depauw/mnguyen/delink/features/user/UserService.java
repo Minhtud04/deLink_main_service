@@ -14,11 +14,13 @@ import depauw.mnguyen.delink.features.user.repository.StudentProfileRepository;
 import depauw.mnguyen.delink.features.user.repository.UserRepository;
 import depauw.mnguyen.delink.utils.ErrorHandler.ErrorException;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 
 @Service
+@Slf4j
 public class UserService {
     UserRepository userRepository;
     CareerFieldRepository careerFieldRepository;
@@ -113,6 +115,9 @@ public class UserService {
         profile.setJobTitle(request.jobTitle());
         profile.setExpertiseFields(expertisedFields);
         profile.setWillingnessToHelp(new LinkedHashSet<>(request.willingnessToHelp()));
+
+        log.info(String.valueOf(profile.getGradYear()));
+        log.info(String.valueOf(profile.getMajor()));
     }
 
     private Set<CareerField> updateCareerField(List<String> requestedCareerFields) {

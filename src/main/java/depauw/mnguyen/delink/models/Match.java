@@ -37,4 +37,20 @@ public class Match {
     private LocalDateTime createdAt;
 
     private LocalDateTime completedAt;
+
+    // NEW FIELDS from MatchingResultMessage.MatchDTO
+
+    /**
+     * Compatibility score calculated by matching algorithm
+     * Range: 0-100+ (based on weighted scoring)
+     */
+    @Column(name = "compatibility_score")
+    private Integer compatibilityScore;
+
+    /**
+     * Human-readable explanation of why this match was made
+     * Example: "Same major (Computer Science); Shared interests: Software Engineering; Works at Google"
+     */
+    @Column(name = "match_reason", columnDefinition = "TEXT")
+    private String matchReason;
 }

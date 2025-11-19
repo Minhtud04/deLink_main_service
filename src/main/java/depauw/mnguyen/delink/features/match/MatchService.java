@@ -38,22 +38,16 @@ public class MatchService {
     private final UserRepository userRepository; // Added missing dependency
     private final AlumniProfileRepository alumniProfileRepository;
     private final MatchResultRepository matchResultRepository;
-    private final MatchingMessageMapper messageMapper;
-    private final QueueService queueService;
-
     private final MatchingAlgorithmService matchingAlgorithmService;
 
 
-    public MatchService(QueueService queueService, MatchingMessageMapper messageMapper, MatchResultRepository matchResultRepository, MatchingRequestRepository requestRepository, StudentProfileRepository studentProfileRepository, UserRepository userRepository, AlumniProfileRepository alumniProfileRepository, MatchingAlgorithmService matchingAlgorithmService)
+    public MatchService(MatchResultRepository matchResultRepository, MatchingRequestRepository requestRepository, StudentProfileRepository studentProfileRepository, UserRepository userRepository, AlumniProfileRepository alumniProfileRepository, MatchingAlgorithmService matchingAlgorithmService)
     {
         this.requestRepository = requestRepository;
         this.studentProfileRepository = studentProfileRepository;
         this.userRepository = userRepository;
         this.alumniProfileRepository = alumniProfileRepository;
         this.matchResultRepository = matchResultRepository;
-
-        this.messageMapper = messageMapper;
-        this.queueService = queueService;
 
         this.matchingAlgorithmService = matchingAlgorithmService;
     }
@@ -71,8 +65,6 @@ public class MatchService {
         if (requestRepository.existsByStudentIdAndStatus(principal.getId(), RequestStatus.PENDING)) {
             throw new ErrorException.BadRequest("You already have a pending mentorship request. Please wait for it to be matched.");
         }
-
-
         MentorshipRequest newRequest = new MentorshipRequest();
         MentorshipRequestMapper(newRequest, request, student);
         MentorshipRequest savedRequest = requestRepository.save(newRequest);
@@ -82,21 +74,19 @@ public class MatchService {
     @Transactional(readOnly = true)
     public MatchResultResponse getMatchInfo(UUID userId) {
         log.info("Fetching match info for user: {}", userId);
-
         // Try to find match where user is either student or alumnus
         Optional<Match> matchOpt = matchResultRepository.findActiveMatchByUserId(userId);
-
         if (matchOpt.isEmpty()) {
             log.info("No active match found for user: {}", userId);
             return null;
         }
-
         Match match = matchOpt.get();
         log.info("Found match {} for user {}", match.getId(), userId);
-
         return buildMatchResultResponse(match);
     }
 
+
+    /* In the future -> CronJob schedule -> process accroding to batch */
     @Transactional
     public void HandleMatching(){
         var batchId = UUID.randomUUID().toString();
@@ -110,42 +100,19 @@ public class MatchService {
             log.warn("No available alumni. {} requests remain pending.", pendingRequests.size());
             return;
         }
+        //Extenal Matching - send to queue
+        matchingAlgorithmService.ExternalMatchingProcess(batchId, pendingRequests, availableAlumni);
 
-        //ExternalMatchingProcess(batchId, pendingRequests, availableAlumni);
-        var messageResult = matchingAlgorithmService.InternalMatchingProcess(batchId, pendingRequests, availableAlumni);
-        persistMatches(messageResult);
-    }
-
-    private void ExternalMatchingProcess(
-            String batchId,
-            List<MentorshipRequest> requests,
-            List<AlumniProfile> alumni) {
-
-        log.info("Using EXTERNAL matching process (via queue)");
-    //Create Message
-        List<MatchingRequestMessage.RequestDTO> requestDTOs = requests.stream()
-                .map(messageMapper::toRequestDTO)
-                .collect(Collectors.toList());
-
-        List<MatchingRequestMessage.AlumniDTO> alumniDTOs = alumni.stream()
-                .map(messageMapper::toAlumniDTO)
-                .collect(Collectors.toList());
-
-        MatchingRequestMessage message = new MatchingRequestMessage(
-                batchId,
-                LocalDateTime.now(),
-                requestDTOs,
-                alumniDTOs
-        );
-    //Send to queue - that's it
-        queueService.sendMatchingRequest(message);
-        log.info("Sent matching request to queue. BatchId: {}", batchId);
+        //Internal matching - using InternalProcess
+//        var messageResult = matchingAlgorithmService.InternalMatchingProcess(batchId, pendingRequests, availableAlumni);
+//        persistMatches(messageResult);
     }
 
 
     @Transactional
     public void persistMatches(MatchingResultMessage result) {
         log.info("Persisting {} matches to database", result.getMatches().size());
+
         for (MatchingResultMessage.MatchDTO matchDTO : result.getMatches()) {
             try {
                 // Fetch entities
@@ -158,12 +125,17 @@ public class MatchService {
                 User alumnus = userRepository.findById(matchDTO.getAlumniId())
                         .orElseThrow(() -> new RuntimeException("Alumnus not found: " + matchDTO.getAlumniId()));
 
+                // Create match entity
                 Match match = new Match();
                 match.setRequest(request);
                 match.setStudent(student);
                 match.setAlumnus(alumnus);
                 match.setStatus(MatchStatus.ACTIVE);
                 match.setCreatedAt(matchDTO.getMatchedAt());
+
+                // ✅ Store algorithm results
+                match.setCompatibilityScore(matchDTO.getCompatibilityScore());
+                match.setMatchReason(matchDTO.getMatchReason());
 
                 matchResultRepository.save(match);
 
@@ -177,13 +149,24 @@ public class MatchService {
                 alumniProfile.setAvailabilityStatus(AlumniAvailability.ASSIGNED);
                 alumniProfileRepository.save(alumniProfile);
 
-                log.info("Persisted match: Request {} -> Student {} & Alumni {} (Score: {})",
-                        matchDTO.getRequestId(), matchDTO.getStudentId(),
-                        matchDTO.getAlumniId(), matchDTO.getCompatibilityScore());
+                log.info("✓ Persisted match: Request {} -> {} & {} (Score: {}, Reason: {})",
+                        matchDTO.getRequestId(),
+                        student.getFullName(),
+                        alumnus.getFullName(),
+                        matchDTO.getCompatibilityScore(),
+                        matchDTO.getMatchReason());
 
             } catch (Exception e) {
                 log.error("Failed to persist match for request: {}", matchDTO.getRequestId(), e);
             }
+        }
+
+        // Log unmatched requests
+        if (!result.getUnmatchedRequests().isEmpty()) {
+            log.warn("=== {} requests remain unmatched ===", result.getUnmatchedRequests().size());
+            result.getUnmatchedRequests().forEach(unmatched ->
+                    log.warn("  Request {}: {}", unmatched.getRequestId(), unmatched.getReason())
+            );
         }
     }
 
@@ -246,8 +229,9 @@ public class MatchService {
                 match.getStatus().name(),
                 match.getCreatedAt(),
                 match.getCompletedAt(),
-                0, // TODO: Store compatibility score in Match entity if needed
-                "Match created by algorithm", // TODO: Store match reason in Match entity if needed
+                // ✅ Now pulling from database instead of hardcoded
+                match.getCompatibilityScore() != null ? match.getCompatibilityScore() : 0,
+                match.getMatchReason() != null ? match.getMatchReason() : "Matched by algorithm",
                 studentDTO,
                 alumniDTO,
                 requestDTO

@@ -23,6 +23,15 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(ErrorException.BadRequest.class)
+    public ResponseEntity<ErrorResponse> handleBadRequest(ErrorException.BadRequest ex) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                "ERROR",
+                HttpStatus.BAD_REQUEST.value(), // 400
+                ex.getMessage() // This will use your specific message!
+        );
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
 
     // A generic handler for "not found" errors
     @ExceptionHandler(ErrorException.ResourceNotFound.class)

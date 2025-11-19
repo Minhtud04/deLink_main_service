@@ -74,10 +74,9 @@ public record ProfileResponse(
                 user.getEmail(),
                 user.getRole().name(),
 
-                // student (not applicable)
-                null,
-                null,
-                null,
+                ap.getGradYear(),
+                ap.getMajor(),
+                ap.getAboutMe(),
                 null,
                 ap.getLinkedinUrl(),
                 List.of(),

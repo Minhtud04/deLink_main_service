@@ -23,7 +23,7 @@ public class MatchController {
         this.matchService = matchService;
     }
 
-    @PostMapping("student/match-request")
+    @PostMapping("/match-request")
     @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<@NonNull ApiResponse<Void>> createMentorshipRequest(@Valid @RequestBody StudentRequestMatchingRequest request, Authentication authentication) {
 

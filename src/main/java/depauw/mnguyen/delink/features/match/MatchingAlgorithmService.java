@@ -1,11 +1,14 @@
 package depauw.mnguyen.delink.features.match;
 
+import depauw.mnguyen.delink.features.match.Queue.QueueService.QueueService;
+import depauw.mnguyen.delink.features.match.dto.MatchingRequestMessage;
 import depauw.mnguyen.delink.features.match.dto.MatchingResultMessage;
+import depauw.mnguyen.delink.features.match.dto.mapper.MatchingMessageMapper;
+
 import depauw.mnguyen.delink.models.AlumniProfile;
 import depauw.mnguyen.delink.models.CareerField;
 import depauw.mnguyen.delink.models.MentorshipRequest;
 import depauw.mnguyen.delink.models.StudentProfile;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -14,10 +17,15 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class MatchingAlgorithmService {
+    private final MatchingMessageMapper messageMapper;
+    private final QueueService queueService;
 
+    public MatchingAlgorithmService(MatchingMessageMapper messageMapper, QueueService queueService) {
+        this.messageMapper = messageMapper;
+        this.queueService = queueService;
+    }
     // =====================================================
     // CONFIGURATION - Tune these weights
     // =====================================================
@@ -32,6 +40,32 @@ public class MatchingAlgorithmService {
             "Google", "Meta", "Amazon", "Apple", "Microsoft",
             "Netflix", "Tesla", "OpenAI", "Anthropic"
     );
+
+    public void ExternalMatchingProcess(
+            String batchId,
+            List<MentorshipRequest> requests,
+            List<AlumniProfile> alumni) {
+
+        log.info("Using EXTERNAL matching process (via queue)");
+        //Create Message
+        List<MatchingRequestMessage.RequestDTO> requestDTOs = requests.stream()
+                .map(messageMapper::toRequestDTO)
+                .collect(Collectors.toList());
+
+        List<MatchingRequestMessage.AlumniDTO> alumniDTOs = alumni.stream()
+                .map(messageMapper::toAlumniDTO)
+                .collect(Collectors.toList());
+
+        MatchingRequestMessage message = new MatchingRequestMessage(
+                batchId,
+                LocalDateTime.now(),
+                requestDTOs,
+                alumniDTOs
+        );
+        //Send to queue - that's it
+        queueService.sendMatchingRequest(message);
+        log.info("Sent matching request to queue. BatchId: {}", batchId);
+    }
 
 
     public MatchingResultMessage InternalMatchingProcess(
