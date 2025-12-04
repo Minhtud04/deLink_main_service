@@ -160,43 +160,66 @@ Route: POST <Host>/api/v1/request
 }
 ```
 
-**Request get by alums**
+**Request get by alums/students**
 
 This will retrieve from matches DB
-Route GET <Host>/api/v1/alums/request
+Route GET <Host>/api/v1/match/match-result
 ```json
 {
-  "id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
-  "student": {
-    "id": "c1d2e3f4-a5b6-7890-1234-567890abcdef",
-    "fullName": "Alex Doe",
-    "gradYear": 2025
+  "status": "success",
+  "statusCode": 200,
+  "data": {
+    "matchId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "matchStatus": "ACTIVE",
+    "matchedAt": "2025-10-27T14:30:00",
+    "completedAt": null,
+    "compatibilityScore": 95,
+    "matchReason": "Same major (Computer Science); Shared interests: Software Engineering, Data Science; Offers coffee chat; Works at Google",
+    "student": {
+      "userId": "10000001-0000-0000-0000-000000000001",
+      "fullName": "Alice Johnson",
+      "email": "alice.johnson@depauw.edu",
+      "gradYear": 2026,
+      "major": "Computer Science",
+      "aboutMe": "Passionate about AI and machine learning. Looking for internship opportunities in tech.",
+      "linkedinUrl": "linkedin.com/in/alice-johnson",
+      "careerInterests": ["Software Engineering", "Data Science", "Artificial Intelligence"]
+    },
+    "alumni": {
+      "userId": "20000001-0000-0000-0000-000000000001",
+      "fullName": "Kate Brown",
+      "email": "kate.brown@gmail.com",
+      "gradYear": 2020,
+      "major": "Computer Science",
+      "aboutMe": "Senior Software Engineer at Google. Love mentoring new grads and helping them navigate their tech careers!",
+      "currentCompany": "Google",
+      "jobTitle": "Senior Software Engineer",
+      "linkedinUrl": "linkedin.com/in/kate-brown",
+      "fieldsOfExpertise": ["Software Engineering", "Cloud Computing"],
+      "willingnessToHelp": ["COFFEE_CHAT", "RESUME_REVIEW"]
+    },
+    "request": {
+      "requestId": "30000001-0000-0000-0000-000000000001",
+      "requestType": "COFFEE_CHAT",
+      "message": "Hi! I'm interested in learning about AI/ML roles at big tech companies. Would love to hear about your experience at Google and any advice for breaking into the field!",
+      "resumeS3Key": null,
+      "createdAt": "2025-10-22T10:00:00"
+    }
   },
-  "requestType": "RESUME_REVIEW",
-  "message": "Hello! I am a junior Computer Science major preparing for internship applications. I would greatly appreciate it if you could take a look at my resume and provide some feedback on its structure and content. Thank you for your time.",
-  "status": "PENDING",
-  "createdAt": "2024-05-21T14:30:00Z"
+  "message": "Match found successfully."
+}
+```
+```json
+{
+  "status": "success",
+  "statusCode": 200,
+  "data": null,
+  "message": "No active match found. Your request is still pending."
 }
 ```
 
 **Request post data to matches table**
 ```json
-{
-  "matches": [
-    {
-      "requestId": "a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8",
-      "studentId": "c1d2e3f4-a5b6-7890-1234-567890abcdef",
-      "alumnusId": "b9c8d7e6-f5a4-3210-fedc-ba9876543210"
-    },
-    {
-      "requestId": "f0e9d8c7-b6a5-4321-0fed-cba987654321",
-      "studentId": "d4e5f6a7-b8c9-d0e1-f2a3-b4c5d6e7f8a9",
-      "alumnusId": "e8f7a6b5-c4d3-e2f1-a0b9-c8d7e6f5a4b3"
-    }
-  ]
-}
-
-
 
 ```
 

@@ -131,3 +131,39 @@ Here are works that I need to do & works that I have done:
 4. Re-check again all the queue logic
 5. Current authentication using Error 404 -> Not true -> need to fix the loop during authorization
 
+Currently - I do think that I complete the setup for RabbitMQ - base on suggestion by claude. Here is what I need for this rabbitMQ:
+- a @configuration for rabbitMQ - here is the flow (I need to read more about this rabbitMQ, and should not just blindly use it like this)
+  - Sending from main-service -> RabbitTemplate + Converter -> Json byte -> Binding + Exchange -> External Service
+
+- 1 Interface for sending
+- 1 Interface for receiving/listening - event driven
+
+Then the logic is mainly about controlling DTO form + defining function for this
+- DTO to form messageRequest -> queue
+- DTO to receive messageResult <- from queue
+- DTO to convert into Match
+  (pretty boring if I dont have AI to do this - as I just need to draw the flow for it - Claude is the best coding AI right now)
+
+
+--------- things--------------
+I could do a presentation base on what I did today - pure backend stuff
+Jobs to do is to populate this on Cloud - or further use chatGPT API - prolly using the AI-APP structure then?
+
+1. Refractor the match-service. Really dirty + mix alot of different code together
+2. Fix vibe code frontend ~ Not necessary at this time
+3. Fix Authentication
+4. Consider buying claude Code?
+5. Vibe code frontend
+
+#### AI Architecture learn
+New stuff from AI Architecture: - Here are current approaches of many AI Application - building eco-system around 1 API call
+1. Cost effective - Token optimization
+2. Context optimization:
+    - Storing in local DB -> retrieve the whole conversation history, and re-send everytime with each API call
+    - Compress Conversation History / Sliding window approach to only send n nearest message...
+3. Vector DB to retrieve related information - RAG system & Vector Database
+    - For example - research about law -> only send related chapters to the current asked case, instead of sending the whole book law -> token overflow
+4. AI Agent and MCP tool + Orchestration
+
+
+--- If I want to build an AI-Agent,

@@ -35,9 +35,14 @@ import java.util.List;
 @EnableWebSecurity
 @EnableRedisHttpSession
 public class SecurityConfig {
-    @Value("${app.security.login-success-url}")
-    private String loginSuccessUrl;
+//    @Value("${app.security.login-success-url}")
+//    private String loginSuccessUrl;
 
+    @Value("${app.security.cors-be-url}")
+    private String CORS_BE_URL;
+
+    @Value("${app.security.cors-fe-url}")
+    private String CORS_FE_URL;
 //    @Bean
 //    @Profile("dev")
 //    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -109,7 +114,8 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://10.1.11.26:3000", "http://10.1.11.26:8080"));
+
+        configuration.setAllowedOrigins(List.of(CORS_BE_URL, CORS_FE_URL));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
