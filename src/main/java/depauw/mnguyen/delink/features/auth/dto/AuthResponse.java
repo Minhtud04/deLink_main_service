@@ -1,4 +1,4 @@
-package depauw.mnguyen.delink.auth.dto;
+package depauw.mnguyen.delink.features.auth.dto;
 
 import depauw.mnguyen.delink.models.enums.UserRole;
 
@@ -6,7 +6,6 @@ import java.util.UUID;
 
 public record AuthResponse(
         UUID userId,
-        String fullName,
-        UserRole role,
-        boolean profileComplete
+        String email,
+        UserRole role
 ){}

@@ -1,16 +1,12 @@
-package depauw.mnguyen.delink.auth;
+package depauw.mnguyen.delink.features.auth;
 
-import depauw.mnguyen.delink.auth.dto.LoginRequest;
-import depauw.mnguyen.delink.auth.dto.RegisterRequest;
+import depauw.mnguyen.delink.features.auth.dto.RegisterRequest;
 import depauw.mnguyen.delink.models.User;
-import depauw.mnguyen.delink.user.UserRepository;
+import depauw.mnguyen.delink.features.user.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +41,7 @@ public class AuthService {
 
     public boolean isProfileComplete(User user) {
         // Check if the corresponding profile entity exists
-        if (user.getStudentProfile() != null || user.getAlumniProfile() != null) {
+        if (user.getStudentProfile() != null && user.getAlumniProfile() != null) {
             return true;
         }
         return false;

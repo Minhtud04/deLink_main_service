@@ -29,8 +29,6 @@ public class User {
     @Column(nullable = false)
     private UserRole role;
 
-    private String linkedinUrl;
-
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

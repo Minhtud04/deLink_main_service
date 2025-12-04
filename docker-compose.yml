@@ -4,15 +4,18 @@ services:
     container_name: deLink-redis
     ports:
       - "6379:6379"
+    volumes:
+      - redis-data:/data
     restart: unless-stopped
+
 
   postgres:
     image: postgres:17
     container_name: deLink-postgres
     environment:
-      - POSTGRES_USER=${DELINK_DB_USERNAME}
-      - POSTGRES_PASSWORD=${DELINK_DB_PASSWORD}
-      - POSTGRES_DB=${DELINK_DB_NAME}
+      - DELINK_DB_URL=${DELINK_DB_URL}
+      - DELINK_DB_USERNAME=${DELINK_DB_USERNAME}
+      - DELINK_DB_PASSWORD=${DELINK_DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -29,8 +32,23 @@ services:
       depends_on:
         - postgres
         - redis
+        - rabbitmq
       volumes:
         - ./logs:/app/logs
 
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: delink-rabbitmq
+    ports:
+      - "5672:5672"   # AMQP protocol port
+      - "15672:15672" # Management UI port
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq/data
+
 volumes:
   postgres-data:
+  redis-data:
+  rabbitmq-data:

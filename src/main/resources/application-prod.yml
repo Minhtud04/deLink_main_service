@@ -1,0 +1,17 @@
+spring:
+
+  cloud:
+    aws:
+      region:
+        static: us-east-1
+      credentials:
+        instance-profile: true
+      sqs:
+        enabled: true
+
+# Reduced logging for production
+logging:
+  level:
+    root: WARN
+    depauw.mnguyen.delink: INFO
+    depauw.mnguyen.delink.queue: INFO

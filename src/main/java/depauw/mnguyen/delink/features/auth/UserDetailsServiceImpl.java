@@ -1,14 +1,14 @@
-package depauw.mnguyen.delink.auth;
+package depauw.mnguyen.delink.features.auth;
 
+import depauw.mnguyen.delink.config.security.UserPrincipal;
 import depauw.mnguyen.delink.models.User;
-import depauw.mnguyen.delink.user.UserRepository;
+import depauw.mnguyen.delink.features.user.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 
-import java.util.ArrayList;
 
 @Service // This annotation makes it a Spring bean, so it can be auto-detected.
 public class UserDetailsServiceImpl implements UserDetailsService {
@@ -27,18 +27,21 @@ public class UserDetailsServiceImpl implements UserDetailsService {
      * @throws UsernameNotFoundException if no user is found with the given email.
      */
     @Override
-    @Transactional // Good practice to ensure the user object is fully loaded
+    @Transactional
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        // --- ADD THIS LINE ---
+        System.out.println("!!!!!! UserDetailsServiceImpl IS RUNNING FOR EMAIL: " + email + " !!!!!!");
+
         // 1. Find our custom User entity from the database using the repository.
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
 
-        // 2. Convert our User entity into a standard Spring Security UserDetails object.
-        // The framework will handle the password comparison automatically using this object.
-        return new org.springframework.security.core.userdetails.User(
-                user.getEmail(),          // The username
-                user.getPasswordHash(),   // The HASHED password from the database
-                new ArrayList<>()         // A list of authorities/roles (empty for now)
+        return new UserPrincipal(
+                user.getId(),
+                user.getEmail(),
+                user.getPasswordHash(),
+                user.getRole().name()
         );
+
     }
 }

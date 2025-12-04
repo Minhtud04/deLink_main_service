@@ -10,12 +10,13 @@ server:
 
 app:
   security:
-    login-success-url: http://10.1.11.26:3000/ok
-
-spring:
+    login-success-url: ${DELINK_LOGIN_SUCCESSFUL_URL}
+    cors-fe-url: ${DELINK_CORS_FE_URL}
+    cors-be-url:  ${DELINK_CORS_BE_URL}
   application:
       name: delink
 
+spring:
   datasource:
     url: ${DELINK_DB_URL}
     username: ${DELINK_DB_USERNAME}
@@ -48,3 +49,6 @@ spring:
     redis:
       ssl:
         enabled: false
+
+  profiles:
+    active: dev

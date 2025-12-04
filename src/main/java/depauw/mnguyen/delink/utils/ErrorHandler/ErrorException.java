@@ -34,4 +34,9 @@ public class ErrorException {
             super(message);
         }
     }
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public static class BadRequest extends RuntimeException {
+        public BadRequest(String message) { super(message);}
+    }
 }

@@ -1,13 +1,18 @@
 package depauw.mnguyen.delink.models;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.Set;
 import java.util.UUID;
 
 @Entity
 @Table(name = "student_profiles")
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class StudentProfile {
 
     @Id
@@ -22,6 +27,7 @@ public class StudentProfile {
     private String major;
     private String aboutMe;
     private String resumeS3Key;
+    private String linkedinUrl;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
